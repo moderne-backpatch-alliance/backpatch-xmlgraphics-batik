@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 1.14.1-backpatch-00002
+release: 1.14.1-backpatch-00003
 baseline: v1.14+backpatch.baseline
 fixes:
   - cve: CVE-2022-38398
@@ -20,12 +20,21 @@ fixes:
     artifacts:
       - org.apache.xmlgraphics:batik-bridge
       - org.apache.xmlgraphics:batik-all
-    note: New in this release; ported onto 1.14; fixed at 1.14.1-backpatch-00002 (backpatch-xmlgraphics-batik@c3fbc5d).
+    note: Carried from 1.14.1-backpatch-00002; ported onto 1.14; fixed at 1.14.1-backpatch-00002 (backpatch-xmlgraphics-batik@c3fbc5d).
+  - cve: CVE-2022-42890
+    upstream_fix_url: https://github.com/apache/xmlgraphics-batik/compare/52f7a1ad6e3110ec295a35ffc94410eef085707a~1...401aa8595f52d085d40ff5b6b4ac0dd372423082
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2022-42890
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-xmlgraphics-batik/compare/eb34de0~1...a2e88de
+    basis: backport
+    artifacts:
+      - org.apache.xmlgraphics:batik-script
+      - org.apache.xmlgraphics:batik-all
+    note: New in this release; ported onto 1.14; fixed at 1.14.1-backpatch-00003 (backpatch-xmlgraphics-batik@eb34de0..a2e88de). Affects you if your application lets Batik run ECMAScript in SVG documents and those scripts use Java classes outside the org packages. Scripts run by Batik's Rhino interpreter now see only classes whose names start with `org.` (Batik's script and global internals stay hidden as before), plus `java.io.PrintStream`, `java.lang.System`, `java.net.URL` and classes whose names end in `Permission`. A script that refers to any other Java class, such as one in `java.util`, `javax` or `com`, now fails with a script error where that class is used. To give your own scripts more classes, subclass `org.apache.batik.bridge.RhinoInterpreter` and set its protected `classShutter` field to a `ClassShutter` that allows them; every class it allows is reachable by any SVG document's script, so allowing classes beyond your own reopens this CVE for untrusted documents.
 tests:
-  commit: c3fbc5dbeacb6905e744d18b7b8581bb9a55711c
+  commit: a2e88de1d17e06b6b04888c4e6446bb8df7c6454
   command: mvn -B -T1 -ntp -Dmaven.test.failure.ignore=true clean package
   runtime: openjdk version 1.8.0_382, Apache Maven 3.9.16
-  report: batik-bridge-1.14.1-backpatch-00002-tests.zip
-  report_sha256: cd7465542ce6ab854c81814f14454e6e4ce6e8f5e83319194bc8a41310e42829
+  report: batik-script-1.14.1-backpatch-00003-tests.zip
+  report_sha256: 54651ca4fb9031384d8e8bba24f9d7c1833b1286b254aafaa12fd6d30670e002
   result: pass
-  note: 553 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors.
+  note: "553 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Not in this report: batik-test-old/src/test/java/org/apache/batik/script/rhino/RhinoClassShutterTest.java (upstream's build never runs it: batik-test-old/pom.xml line 112 has surefire include **/*TestCase.java only, which skips *Test.java (same in upstream's batik-1_16 release that ships this test))."
