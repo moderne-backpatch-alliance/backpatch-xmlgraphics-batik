@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 1.14.1-backpatch-00003
+release: 1.14.1-backpatch-00004
 baseline: v1.14+backpatch.baseline
 fixes:
   - cve: CVE-2022-38398
@@ -29,12 +29,23 @@ fixes:
     artifacts:
       - org.apache.xmlgraphics:batik-script
       - org.apache.xmlgraphics:batik-all
-    note: New in this release; ported onto 1.14; fixed at 1.14.1-backpatch-00003 (backpatch-xmlgraphics-batik@eb34de0..a2e88de). Affects you if your application lets Batik run ECMAScript in SVG documents and those scripts use Java classes outside the org packages. Scripts run by Batik's Rhino interpreter now see only classes whose names start with `org.` (Batik's script and global internals stay hidden as before), plus `java.io.PrintStream`, `java.lang.System`, `java.net.URL` and classes whose names end in `Permission`. A script that refers to any other Java class, such as one in `java.util`, `javax` or `com`, now fails with a script error where that class is used. To give your own scripts more classes, subclass `org.apache.batik.bridge.RhinoInterpreter` and set its protected `classShutter` field to a `ClassShutter` that allows them; every class it allows is reachable by any SVG document's script, so allowing classes beyond your own reopens this CVE for untrusted documents.
+    note: Carried from 1.14.1-backpatch-00003; ported onto 1.14; fixed at 1.14.1-backpatch-00003 (backpatch-xmlgraphics-batik@eb34de0..a2e88de). Affects you if your application lets Batik run ECMAScript in SVG documents and those scripts use Java classes outside the org packages. Scripts run by Batik's Rhino interpreter now see only classes whose names start with `org.` (Batik's script and global internals stay hidden as before), plus `java.io.PrintStream`, `java.lang.System`, `java.net.URL` and classes whose names end in `Permission`. A script that refers to any other Java class, such as one in `java.util`, `javax` or `com`, now fails with a script error where that class is used. To give your own scripts more classes, subclass `org.apache.batik.bridge.RhinoInterpreter` and set its protected `classShutter` field to a `ClassShutter` that allows them; every class it allows is reachable by any SVG document's script, so allowing classes beyond your own reopens this CVE for untrusted documents.
+  - cve: CVE-2022-44729
+    upstream_fix_url: https://github.com/apache/xmlgraphics-batik/compare/85b3457d9902f64d5d409a8da060d5ba47d0b69b~1...aaa1dd3e6b5a7df781d73e0c37a1df6a8f318893
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2022-44729
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-xmlgraphics-batik/compare/24928f3~1...dc683f1
+    basis: backport
+    artifacts:
+      - org.apache.xmlgraphics:batik-bridge
+      - org.apache.xmlgraphics:batik-transcoder
+      - org.apache.xmlgraphics:batik-svgrasterizer
+      - org.apache.xmlgraphics:batik-all
+    note: New in this release; ported onto 1.14; fixed at 1.14.1-backpatch-00004 (backpatch-xmlgraphics-batik@24928f3..dc683f1). Affects you if your application renders SVG documents with a Batik transcoder, the svgrasterizer (its `SVGConverter` or command line) or a user agent extending `org.apache.batik.bridge.UserAgentAdapter`, and those documents reference images, fonts or other resources on a host other than the document's own, or come without a document URL. Transcoders such as `PNGTranscoder` and `JPEGTranscoder`, `SVGConverter` and `UserAgentAdapter` now load an external resource only from the same host as the document (`data:` URLs always load), so such a resource is now refused with a security error and is missing from the output. A transcoder loads resources from any host again when you set the transcoding hint `SVGAbstractTranscoder.KEY_ALLOW_EXTERNAL_RESOURCES` to `Boolean.TRUE`, the svgrasterizer command line when you pass `-allowExternalResources` (it no longer accepts `-blockExternalResources`), `SVGConverter` when a subclass sets its protected `allowExternalResources` field to true, and a user agent when its `getExternalResourceSecurity` returns a `RelaxedExternalResourceSecurity`; doing so for documents you do not trust reopens this CVE.
 tests:
-  commit: a2e88de1d17e06b6b04888c4e6446bb8df7c6454
+  commit: dc683f17a012218cc7b867bbaf16f66a9d5561f9
   command: mvn -B -T1 -ntp -Dmaven.test.failure.ignore=true clean package
   runtime: openjdk version 1.8.0_382, Apache Maven 3.9.16
-  report: batik-script-1.14.1-backpatch-00003-tests.zip
-  report_sha256: 54651ca4fb9031384d8e8bba24f9d7c1833b1286b254aafaa12fd6d30670e002
+  report: batik-bridge-1.14.1-backpatch-00004-tests.zip
+  report_sha256: c446bd332925489241ef0ea15bd430c965b9e42458f0c96c76f27f5ab323e302
   result: pass
-  note: "553 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors. Not in this report: batik-test-old/src/test/java/org/apache/batik/script/rhino/RhinoClassShutterTest.java (upstream's build never runs it: batik-test-old/pom.xml line 112 has surefire include **/*TestCase.java only, which skips *Test.java (same in upstream's batik-1_16 release that ships this test))."
+  note: 557 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors.
