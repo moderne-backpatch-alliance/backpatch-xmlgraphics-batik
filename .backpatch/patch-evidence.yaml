@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 1.14.1-backpatch-00001
+release: 1.14.1-backpatch-00002
 baseline: v1.14+backpatch.baseline
 fixes:
   - cve: CVE-2022-38398
@@ -11,12 +11,21 @@ fixes:
     artifacts:
       - org.apache.xmlgraphics:batik-bridge
       - org.apache.xmlgraphics:batik-all
-    note: New in this release; ported onto 1.14; fixed at 1.14.1-backpatch-00001 (backpatch-xmlgraphics-batik@5bee49e).
+    note: Carried from 1.14.1-backpatch-00001; ported onto 1.14; fixed at 1.14.1-backpatch-00001 (backpatch-xmlgraphics-batik@5bee49e).
+  - cve: CVE-2022-38648
+    upstream_fix_url: https://github.com/apache/xmlgraphics-batik/commit/996aa8897c208be11ce65cef00c9576a299b2637
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2022-38648
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-xmlgraphics-batik/commit/c3fbc5d
+    basis: backport
+    artifacts:
+      - org.apache.xmlgraphics:batik-bridge
+      - org.apache.xmlgraphics:batik-all
+    note: New in this release; ported onto 1.14; fixed at 1.14.1-backpatch-00002 (backpatch-xmlgraphics-batik@c3fbc5d).
 tests:
-  commit: 5bee49e982c4ad25e36e48ab8d4eb428d70a343c
+  commit: c3fbc5dbeacb6905e744d18b7b8581bb9a55711c
   command: mvn -B -T1 -ntp -Dmaven.test.failure.ignore=true clean package
   runtime: openjdk version 1.8.0_382, Apache Maven 3.9.16
-  report: batik-bridge-1.14.1-backpatch-00001-tests.zip
-  report_sha256: 59ac1d1b996c34caf8f3a7f7f53ce951f22930d8145ba86dd13c6b420511d680
+  report: batik-bridge-1.14.1-backpatch-00002-tests.zip
+  report_sha256: cd7465542ce6ab854c81814f14454e6e4ce6e8f5e83319194bc8a41310e42829
   result: pass
-  note: 552 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors.
+  note: 553 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors.
